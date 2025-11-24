@@ -1,0 +1,844 @@
+#!/run/current-system/sw/bin/bash
+
+a1=$1 #This is the value of the option you chose in the first menu
+on=1
+#These Samples take your sound files
+#They represent the sounds your supposed to train to tell apart
+sample1=$2
+sample2=$3
+sample3=$4
+sample4=$5
+sample5=$6
+sample6=$7
+sample7=$8
+sample8=$9
+sample9=$0
+
+#takes your choice & executes the coresponding section
+#in the script
+mpt_indirect_menu(){
+	case $a1 in 
+		 2) minimal_pt;;
+		 3) triple_sample_trainer;;
+		 4) quadruple_sample_trainer;;
+		 5) quintuple_sample_trainer;;
+		 6) sextuple_sample_trainer;;
+		 7) heptuple_sample_trainer;;
+		 8) octuple_sample_trainer;;
+		 9) nine_samples_trainer;;
+		 *) echo "p"
+	 esac
+}
+
+#final prompt for trainer
+
+# You will always see this prompt after each individual test.
+
+# Each test counts as listening to a sound & chosing
+# which one you belive you've heard among the list of
+# options
+trainer_final_prompt(){
+	echo "enter 0 to quit"
+	read -p "continue..." answer
+	case $answer in
+		0) on=0;;
+	esac
+	clear
+}
+
+#minimal pair training function
+minimal_pt(){
+	clear
+	#writes each time your start a session in
+	#mpt.log, in the same directory as the menu
+	#script.
+	#Will record the time & the samples your using.
+	echo "" >> mpt.log
+	echo "minimal pair training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+
+	        #I belive there is a better way to
+	        #implement a randomizer in bash, but I
+	        #don't know how to do that.
+
+	        #I do guarantee though that it will
+	        #play the same sample over & over again
+	        #before giving you a different one.
+		pick=$((RANDOM % 2))
+
+		
+		#This is where the random number is
+		#used to chose which sample is played.
+		case $pick in
+		    #It is very crucial that the stdout
+		    #is placed into /dev/null.
+
+		    #This ensures that any meta data &
+		    #even the file name of your sample
+		    #does not show up on the terminal.
+		    #Guaranteeing that you not cheating
+		    #yourself out of the training experience.
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong=$sample2;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong=$sample1
+			esac
+		
+		#answer checker
+		echo "which file did you listen to?"
+		#You will have to type the full file
+		#name of the sample that you've heard.
+		#Including the file extension.
+
+		#& the "./" at the beginning of
+		#it. Just type exactly the string of
+		#characters it shows you after the prompt
+
+		# which file did you listen to?
+		# ./example1.mp4
+		# ./example2.mp3
+		# : ./example1.mp4
+
+		#I like to use the same audio but with
+		#or without video to test if the script
+		#works
+
+		#I've thought of ways to eliminate this
+		#but I haven't bothered to write them
+		#down yet.
+		echo "$sample1"
+		echo "$sample2"
+		read -p ": " answer
+		case $answer in
+		#Alternative Check mark. Change it if you like.
+		#✅
+			$right) echo "✔️"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong) echo "❌"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			# as you can see entering an
+			which file did you listen to?
+./t.mp4
+./test.mp3
+: 		# invalid answer does not put
+			# anything in mpt.log. Only
+			# valid answers(right or wrong)
+			# are recorded.
+			*) echo "please enter a valid answer"
+			trainer_final_prompt
+		esac
+		clear
+	done
+}
+
+#Each other section of mpt is a variation of the
+#minimal_pt function.
+
+triple_sample_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "triple sample training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 3))
+		case $pick in
+		    #I've assigned each sample in this
+		    #way because I wanted to guarantee
+		    #that I couldn't infer which sample
+		    #is playing based on the order of
+		    #the samples in the script.
+
+		    #You'll see more of this throughout
+		    #the script because I was rushing
+		    #to get this done before I've read
+		    #the end of Fluent Forever(2014).
+
+		    #I just did what I knew how to do.
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+quadruple_sample_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "quadruple sample training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "$sample4" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 4))
+		echo $pick
+		case $pick in
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3
+				wrong3=$sample4;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3
+				wrong3=$sample4;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample4;;
+			3) mplayer $sample4 &> /dev/null 
+				right=$sample4
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		echo "$sample4"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong3) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+quintuple_sample_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "quintuple sample training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "$sample4" >> mpt.log
+	echo "$sample5" >> mpt.log
+	echo "" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 5))
+		case $pick in
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample4
+				wrong4=$sample5;;
+			3) mplayer $sample4 &> /dev/null 
+				right=$sample4
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample5;;
+			4) mplayer $sample5 &> /dev/null 
+				right=$sample5
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		echo "$sample4"
+		echo "$sample5"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong3) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong4) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+sextuple_sample_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "sextuple sample training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "$sample4" >> mpt.log
+	echo "$sample5" >> mpt.log
+	echo "$sample6" >> mpt.log
+	echo "" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 6))
+		case $pick in
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6;;
+			3) mplayer $sample4 &> /dev/null 
+				right=$sample4
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample5
+				wrong5=$sample6;;
+			4) mplayer $sample5 &> /dev/null 
+				right=$sample5
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample6;;
+			5) mplayer $sample6 &> /dev/null 
+				right=$sample6
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		echo "$sample4"
+		echo "$sample5"
+		echo "$sample6"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong3) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong4) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong5) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+heptuple_sample_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "heptuple sample training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "$sample4" >> mpt.log
+	echo "$sample5" >> mpt.log
+	echo "$sample6" >> mpt.log
+	echo "$sample7" >> mpt.log
+	echo "" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 7))
+		case $pick in
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7;;
+			3) mplayer $sample4 &> /dev/null 
+				right=$sample4
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7;;
+			4) mplayer $sample5 &> /dev/null 
+				right=$sample5
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample6
+				wrong6=$sample7;;
+			5) mplayer $sample6 &> /dev/null 
+				right=$sample6
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample7;;
+			6) mplayer $sample7 &> /dev/null 
+				right=$sample7
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample6
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		echo "$sample4"
+		echo "$sample5"
+		echo "$sample6"
+		echo "$sample7"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong3) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong4) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong5) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong6) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+octuple_sample_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "octuple sample training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "$sample4" >> mpt.log
+	echo "$sample5" >> mpt.log
+	echo "$sample6" >> mpt.log
+	echo "$sample7" >> mpt.log
+	echo "$sample8" >> mpt.log
+	echo "" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 8))
+		case $pick in
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8;;
+			3) mplayer $sample4 &> /dev/null 
+				right=$sample4
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8;;
+			4) mplayer $sample5 &> /dev/null 
+				right=$sample5
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8;;
+			5) mplayer $sample6 &> /dev/null 
+				right=$sample6
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample7
+				wrong7=$sample8;;
+			6) mplayer $sample7 &> /dev/null 
+				right=$sample7
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample6
+				wrong7=$sample8;;
+			7) mplayer $sample8 &> /dev/null 
+				right=$sample8
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample6
+				wrong7=$sample7
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		echo "$sample4"
+		echo "$sample5"
+		echo "$sample6"
+		echo "$sample7"
+		echo "$sample8"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong3) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong4) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong5) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong6) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong7) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+nine_samples_trainer(){
+	clear
+	echo "" >> mpt.log
+	echo "nine samples training @ $(date)" >> mpt.log
+	echo "$sample1" >> mpt.log
+	echo "$sample2" >> mpt.log
+	echo "$sample3" >> mpt.log
+	echo "$sample4" >> mpt.log
+	echo "$sample5" >> mpt.log
+	echo "$sample6" >> mpt.log
+	echo "$sample7" >> mpt.log
+	echo "$sample8" >> mpt.log
+	echo "$sample9" >> mpt.log
+	echo "" >> mpt.log
+	while [ $on -eq 1 ]
+	do
+		#randomizer
+		pick=$((RANDOM % 9))
+		case $pick in
+			0) mplayer $sample1 &> /dev/null 
+				right=$sample1
+				wrong1=$sample2
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8
+				wrong8=$sample9;;
+			1) mplayer $sample2 &> /dev/null 
+				right=$sample2
+				wrong1=$sample1
+				wrong2=$sample3
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8
+				wrong8=$sample9;;
+			2) mplayer $sample3 &> /dev/null 
+				right=$sample3
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample4
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8
+				wrong8=$sample9;;
+			3) mplayer $sample4 &> /dev/null 
+				right=$sample4
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample5
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8
+				wrong8=$sample9;;
+			4) mplayer $sample5 &> /dev/null 
+				right=$sample5
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample6
+				wrong6=$sample7
+				wrong7=$sample8
+				wrong8=$sample9;;
+			5) mplayer $sample6 &> /dev/null 
+				right=$sample6
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample7
+				wrong7=$sample8
+				wrong8=$sample9;;
+			6) mplayer $sample7 &> /dev/null 
+				right=$sample7
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample6
+				wrong7=$sample8
+				wrong8=$sample9;;
+			7) mplayer $sample8 &> /dev/null 
+				right=$sample8
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample6
+				wrong7=$sample7
+				wrong8=$sample9;;
+			8) mplayer $sample9 &> /dev/null 
+				right=$sample9
+				wrong1=$sample1
+				wrong2=$sample2
+				wrong3=$sample3
+				wrong4=$sample4
+				wrong5=$sample5
+				wrong6=$sample6
+				wrong7=$sample7
+				wrong8=$sample8
+			esac
+		
+		#answer checker and where statistics are saved
+		echo "which file did you listen to?"
+		echo "$sample1"
+		echo "$sample2"
+		echo "$sample3"
+		echo "$sample4"
+		echo "$sample5"
+		echo "$sample6"
+		echo "$sample7"
+		echo "$sample8"
+		echo "$sample9"
+		read -p ": " answer
+		case $answer in
+			$right) echo "CORRECT!"
+			trainer_final_prompt
+			echo "correct guess of $right" >> mpt.log;;
+			$wrong1) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong2) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong3) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong4) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong5) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong6) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong7) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			$wrong8) echo "WRONG"
+			trainer_final_prompt
+			echo "MISTOOK $right for $answer" >> mpt.log;;
+			*) echo "please enter a valid answer"
+			trainer_final_promptn
+		esac
+		clear
+	done
+}
+
+mpt_indirect_menu
